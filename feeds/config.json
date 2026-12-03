@@ -1,0 +1,22 @@
+{
+  "google_jobs": {
+    "queries": [
+      "remote web developer",
+      "remote front end developer html css javascript",
+      "remote junior web developer",
+      "remote wordpress developer",
+      "remote web designer",
+      "remote ecommerce manager shopify",
+      "remote html email developer",
+      "remote website manager"
+    ],
+    "hl": "en",
+    "gl": "us"
+  },
+  "indeed": {
+    "actor": "scraperforge~indeed-scraper",
+    "queries": ["web developer", "front end developer", "wordpress developer", "web designer"],
+    "input": {"location": "Remote", "country": "US", "maxItemsPerSearch": 20},
+    "query_field": "position"
+  }
+}
