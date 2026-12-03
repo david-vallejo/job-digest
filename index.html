@@ -57,13 +57,32 @@
     background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; font-size: 0.92rem;
   }
   .apply:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .close {
+    font: inherit; font-size: 0.85rem; color: var(--muted); background: transparent;
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap;
+  }
+  .close:hover { color: var(--ink); }
+  .close:focus-visible, .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .job.closed { opacity: 0.5; }
+  .job.closed .title { color: var(--done); }
+  .linkbtn { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  #syncState { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); max-width: 460px; width: calc(100% - 32px); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  dialog p { margin: 0 0 12px; color: var(--muted); font-size: 0.93rem; }
+  dialog input { width: 100%; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  dialog button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  dialog button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   .job.applied { opacity: 0.6; }
   .job.applied .title { text-decoration: line-through; color: var(--done); }
   .job.applied .apply { background: transparent; color: var(--muted); border: 1px solid var(--line); }
   .empty { margin-top: 40px; color: var(--muted); text-align: center; }
   @media (max-width: 560px) {
     .job { grid-template-columns: auto 1fr; }
-    .apply { grid-column: 2; justify-self: start; }
+    .side { grid-column: 2; flex-direction: row; align-items: center; justify-content: flex-start; }
   }
 </style>
 </head>
@@ -73,38 +92,89 @@
     <div>
       <h1>Job board</h1>
       <p id="summary">Loading…</p>
+      <p id="syncState"></p>
     </div>
     <img class="cheer" src="you-got-this.png" width="480" height="431" alt="You got this!">
   </header>
   <div class="controls">
     <input type="search" id="q" placeholder="Filter by title, company or keyword" aria-label="Filter jobs">
     <label><input type="checkbox" id="hide"> Hide applied</label>
+    <label><input type="checkbox" id="showClosed"> Show closed</label>
   </div>
   <main id="list"></main>
 </div>
+
+<dialog id="syncDlg">
+  <form method="dialog" id="syncForm">
+    <h2>Sync across devices</h2>
+    <p>Paste a GitHub fine-grained token that can only write to the <strong>job-digest</strong> repo (Contents: Read and write). It is stored in this browser only and used to save your applied and closed jobs to <code>status.json</code> in that repo.</p>
+    <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub token">
+    <div class="row">
+      <button type="button" id="tokRemove">Remove token</button>
+      <button type="button" id="tokCancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 (function () {
-  var KEY = 'job-digest-applied-v1';
-  var HIDE_KEY = 'job-digest-hide-applied';
-  var applied = {};
-  var hide = false;
+  var REPO = 'david-vallejo/job-digest';
+  var FILE = 'status.json';
+  var API = 'https://api.github.com/repos/' + REPO + '/contents/' + FILE;
+  var KEY = 'job-digest-status-v2';
+  var OLD_KEY = 'job-digest-applied-v1';
+  var PREF_KEY = 'job-digest-prefs';
+  var TOKEN_KEY = 'job-digest-token';
+
+  // status: { url: { s: 'applied' | 'closed' | 'open', d: 'YYYY-MM-DD', t: ms } }
+  var status = {};
+  var prefs = { hide: false, showClosed: false };
+  var token = '';
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  try { status = JSON.parse(lsGet(KEY) || '{}') || {}; } catch (e) { status = {}; }
+  try { prefs = Object.assign(prefs, JSON.parse(lsGet(PREF_KEY) || '{}') || {}); } catch (e) {}
+  token = lsGet(TOKEN_KEY) || '';
+  // carry over ticks from the first version of the page
   try {
-    applied = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-    hide = localStorage.getItem(HIDE_KEY) === '1';
+    var old = JSON.parse(lsGet(OLD_KEY) || '{}') || {};
+    Object.keys(old).forEach(function (u) {
+      if (!status[u]) status[u] = { s: 'applied', d: String(old[u]), t: 1 };
+    });
   } catch (e) {}
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(applied));
-      localStorage.setItem(HIDE_KEY, hide ? '1' : '0');
-    } catch (e) {}
+  function saveLocal() { lsSet(KEY, JSON.stringify(status)); }
+  function savePrefs() { lsSet(PREF_KEY, JSON.stringify(prefs)); }
+
+  function merge(remote) {
+    var changed = false;
+    if (!remote || typeof remote !== 'object') return changed;
+    Object.keys(remote).forEach(function (u) {
+      var r = remote[u];
+      if (!r || typeof r !== 'object') return;
+      var l = status[u];
+      if (!l || (Number(r.t) || 0) > (Number(l.t) || 0)) {
+        status[u] = { s: String(r.s), d: String(r.d || ''), t: Number(r.t) || 0 };
+        changed = true;
+      }
+    });
+    return changed;
+  }
+  function stateOf(url) {
+    var e = status[url];
+    return e && (e.s === 'applied' || e.s === 'closed') ? e.s : 'open';
   }
 
   var jobs = [];
   var list = document.getElementById('list');
   var summary = document.getElementById('summary');
+  var syncState = document.getElementById('syncState');
   var q = document.getElementById('q');
   var hideBox = document.getElementById('hide');
-  hideBox.checked = hide;
+  var closedBox = document.getElementById('showClosed');
+  hideBox.checked = !!prefs.hide;
+  closedBox.checked = !!prefs.showClosed;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -123,16 +193,112 @@
     if (isNaN(d)) return iso || 'Earlier';
     return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function setStatus(url, s) {
+    status[url] = { s: s, d: today(), t: Date.now() };
+    saveLocal(); render(); queuePush();
+  }
 
+  // ---- sync with status.json in the repo ----
+  var syncMsg = '';
+  function showSync() {
+    syncState.textContent = '';
+    syncState.appendChild(document.createTextNode(
+      token ? ('Sync on' + (syncMsg ? ' · ' + syncMsg : '') + ' · ') : 'Saved in this browser only · '));
+    var b = el('button', 'linkbtn', token ? 'Change' : 'Sync across devices');
+    b.type = 'button';
+    b.addEventListener('click', openDlg);
+    syncState.appendChild(b);
+  }
+  function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function b64decode(b) { return decodeURIComponent(escape(atob(String(b).replace(/\s/g, '')))); }
+  function apiHeaders() {
+    return { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
+  }
+  function apiGet() {
+    return fetch(API + '?t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return { sha: null, data: {} };
+      if (!r.ok) throw new Error('GitHub said ' + r.status);
+      return r.json().then(function (j) {
+        var data = {};
+        try { data = JSON.parse(b64decode(j.content)) || {}; } catch (e) {}
+        return { sha: j.sha, data: data };
+      });
+    });
+  }
+  function pullRemote() {
+    if (token) {
+      return apiGet().then(function (res) {
+        if (merge(res.data)) { saveLocal(); render(); }
+        syncMsg = 'up to date'; showSync();
+        return res;
+      }).catch(function (e) { syncMsg = 'could not reach GitHub (' + e.message + ')'; showSync(); });
+    }
+    return fetch(FILE + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (data) { if (merge(data)) { saveLocal(); render(); } })
+      .catch(function () {});
+  }
+  var pushTimer = null, pushing = false, dirty = false;
+  function queuePush() {
+    if (!token) return;
+    dirty = true;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(push, 1200);
+  }
+  function push(retried) {
+    if (!token || pushing) return;
+    pushing = true; dirty = false;
+    syncMsg = 'saving…'; showSync();
+    apiGet().then(function (res) {
+      merge(res.data); saveLocal();
+      var body = { message: 'Update job status', content: b64encode(JSON.stringify(status, null, 1) + '\n') };
+      if (res.sha) body.sha = res.sha;
+      return fetch(API, { method: 'PUT', headers: apiHeaders(), body: JSON.stringify(body) });
+    }).then(function (r) {
+      pushing = false;
+      if (r.status === 409 && !retried) return push(true);
+      if (!r.ok) throw new Error('GitHub said ' + r.status);
+      syncMsg = 'saved'; showSync(); render();
+      if (dirty) queuePush();
+    }).catch(function (e) {
+      pushing = false;
+      syncMsg = 'not saved (' + e.message + ') — kept in this browser'; showSync();
+    });
+  }
+
+  var dlg = document.getElementById('syncDlg');
+  var tok = document.getElementById('tok');
+  function openDlg() { tok.value = ''; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  function closeDlg() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  document.getElementById('tokCancel').addEventListener('click', closeDlg);
+  document.getElementById('tokRemove').addEventListener('click', function () {
+    token = ''; lsDel(TOKEN_KEY); syncMsg = ''; showSync(); closeDlg();
+  });
+  document.getElementById('syncForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = tok.value.trim();
+    if (v) { token = v; lsSet(TOKEN_KEY, v); syncMsg = 'checking…'; showSync(); pullRemote().then(function (res) { if (res) push(); }); }
+    closeDlg();
+  });
+
+  // ---- render ----
   function render() {
     var term = q.value.trim().toLowerCase();
     list.textContent = '';
-    var shown = 0, lastDay = null;
+    var shown = 0, lastDay = null, nApplied = 0, nClosed = 0, total = 0;
     jobs.forEach(function (j) {
       var url = safeUrl(j.url);
       if (!url) return;
-      var isApplied = !!applied[url];
-      if (hide && isApplied) return;
+      total++;
+      var st = stateOf(url);
+      if (st === 'applied') nApplied++;
+      if (st === 'closed') nClosed++;
+      if (st === 'applied' && prefs.hide) return;
+      if (st === 'closed' && !prefs.showClosed) return;
       if (term) {
         var hay = [j.title, j.company, j.remote, j.pay, j.fit, (j.tags || []).join(' ')].join(' ').toLowerCase();
         if (hay.indexOf(term) === -1) return;
@@ -141,16 +307,12 @@
         lastDay = j.added;
         list.appendChild(el('h2', 'day', 'Added ' + dayLabel(j.added)));
       }
-      var card = el('article', 'job' + (isApplied ? ' applied' : ''));
+      var card = el('article', 'job' + (st !== 'open' ? ' ' + st : ''));
       var box = el('input');
       box.type = 'checkbox';
-      box.checked = isApplied;
+      box.checked = st === 'applied';
       box.setAttribute('aria-label', 'Applied to ' + (j.title || 'this job'));
-      box.addEventListener('change', function () {
-        if (box.checked) applied[url] = new Date().toISOString().slice(0, 10);
-        else delete applied[url];
-        save(); render();
-      });
+      box.addEventListener('change', function () { setStatus(url, box.checked ? 'applied' : 'open'); });
       var body = el('div');
       body.appendChild(el('div', 'title', j.title || 'Untitled role'));
       body.appendChild(el('div', 'company', j.company || ''));
@@ -158,30 +320,37 @@
       [j.remote, j.pay && j.pay !== 'not listed' ? j.pay : null, j.posted ? 'Posted ' + j.posted : null]
         .concat(j.tags || [])
         .forEach(function (t) { if (t) meta.appendChild(el('span', 'chip', t)); });
-      if (isApplied) meta.appendChild(el('span', 'chip', 'Applied ' + applied[url]));
+      if (st === 'applied') meta.appendChild(el('span', 'chip', 'Applied ' + (status[url].d || '')));
+      if (st === 'closed') meta.appendChild(el('span', 'chip', 'Closed ' + (status[url].d || '')));
       body.appendChild(meta);
       if (j.fit) body.appendChild(el('p', 'fit', j.fit));
-      var a = el('a', 'apply', isApplied ? 'View' : 'Apply');
+      var side = el('div', 'side');
+      var a = el('a', 'apply', st === 'open' ? 'Apply' : 'View');
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      card.appendChild(box); card.appendChild(body); card.appendChild(a);
+      var x = el('button', 'close', st === 'closed' ? 'Reopen' : 'Close');
+      x.type = 'button';
+      x.setAttribute('aria-label', (st === 'closed' ? 'Reopen ' : 'Close ') + (j.title || 'this job'));
+      x.addEventListener('click', function () { setStatus(url, st === 'closed' ? 'open' : 'closed'); });
+      side.appendChild(a); side.appendChild(x);
+      card.appendChild(box); card.appendChild(body); card.appendChild(side);
       list.appendChild(card);
       shown++;
     });
-    var total = jobs.length;
-    var done = jobs.filter(function (j) { var u = safeUrl(j.url); return u && applied[u]; }).length;
     summary.textContent = total
-      ? total + ' jobs · ' + done + ' applied · ' + (total - done) + ' to go'
+      ? total + ' jobs · ' + nApplied + ' applied · ' + nClosed + ' closed · ' + (total - nApplied - nClosed) + ' to go'
       : 'No jobs yet.';
     if (!shown) {
       list.appendChild(el('p', 'empty', total
-        ? 'Nothing matches. Clear the filter or untick “Hide applied”.'
+        ? 'Nothing to show. Clear the filter, untick “Hide applied” or tick “Show closed”.'
         : 'The first batch arrives with the next morning run.'));
     }
   }
 
   q.addEventListener('input', render);
-  hideBox.addEventListener('change', function () { hide = hideBox.checked; save(); render(); });
+  hideBox.addEventListener('change', function () { prefs.hide = hideBox.checked; savePrefs(); render(); });
+  closedBox.addEventListener('change', function () { prefs.showClosed = closedBox.checked; savePrefs(); render(); });
 
+  showSync();
   fetch('jobs.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
@@ -189,6 +358,7 @@
         return String(b.added || '').localeCompare(String(a.added || ''));
       });
       render();
+      pullRemote();
     })
     .catch(function () { summary.textContent = 'Could not load jobs.json.'; });
 })();
