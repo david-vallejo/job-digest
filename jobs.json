@@ -1,5 +1,48 @@
 [
  {
+  "title": "Senior Web Developer (983)",
+  "company": "GoFasti",
+  "url": "https://builtin.com/job/983-senior-web-developer/7979150",
+  "remote": "Remote - LATAM based",
+  "pay": "shown as 5K, period unclear",
+  "posted": "about 2 days ago",
+  "added": "2026-12-03",
+  "fit": "Front and back end web work, system migrations and agency multi-client projects; asks for 6+ years and is aimed at LATAM-based developers.",
+  "tags": [
+   "Web developer",
+   "Migrations"
+  ]
+ },
+ {
+  "title": "Web Developer: WordPress & HubSpot (Remote Contractor)",
+  "company": "SimpleTiger",
+  "url": "https://weworkremotely.com/remote-jobs/simpletiger-web-developer-wordpress-hubspot-u-s-based-remote-contractor",
+  "remote": "Remote - title says U.S. based, check region",
+  "pay": "$20 - $30 / hour",
+  "posted": "first listed around 2026-11-17",
+  "added": "2026-12-03",
+  "fit": "Part-time contract on WordPress and HubSpot CMS sites, the same mix as your agency work; the title says U.S. based, so confirm before applying.",
+  "tags": [
+   "WordPress",
+   "HubSpot",
+   "Contract"
+  ]
+ },
+ {
+  "title": "Web Developer (LATAM Only, 83165)",
+  "company": "Remote Talent LATAM",
+  "url": "https://himalayas.app/companies/remote-talent-latam/jobs/web-developer-remote-latam-only-83165",
+  "remote": "Remote - LATAM only (Colombia listed)",
+  "pay": "not listed",
+  "posted": "date not shown",
+  "added": "2026-12-03",
+  "fit": "WordPress themes, plugins and site maintenance for a US client; asks for 9+ years and agency experience, plus strong PHP.",
+  "tags": [
+   "WordPress",
+   "Web developer"
+  ]
+ },
+ {
   "title": "Full Stack Developer (WordPress & Marketing Technology)",
   "company": "Remote Talent LATAM",
   "url": "https://apply.workable.com/remote-talent-latam/j/C3D3110E4B",
@@ -22,6 +65,49 @@
   "posted": "about 8 days ago",
   "added": "2026-12-03",
   "fit": "Plain front-end developer title with a listed salary and no region limit.",
+  "tags": [
+   "Front end",
+   "Full-time"
+  ]
+ },
+ {
+  "title": "HTML Email Developer (Contract)",
+  "company": "The Dorm",
+  "url": "https://thedorm.applytojob.com/apply/Bxm1kLAsnb/HTML-Email-Developer-Contract",
+  "remote": "Remote - check region",
+  "pay": "not listed",
+  "posted": "date not shown",
+  "added": "2026-12-03",
+  "fit": "Custom-coded Mailchimp and Constant Contact emails plus a WordPress site; asks for 5+ years of HTML/CSS email.",
+  "tags": [
+   "Email",
+   "WordPress",
+   "Contract"
+  ]
+ },
+ {
+  "title": "Shopify Plus Developer (US time zones, no US candidates)",
+  "company": "BlueStout",
+  "url": "https://jobgether.com/offer/6b08890c1870ab7f4cce205d-shopify-plus-developer-remote---us-time-zones-no-us-candidates",
+  "remote": "Remote - South America and other regions",
+  "pay": "not listed",
+  "posted": "about 5 days ago",
+  "added": "2026-12-03",
+  "fit": "Shopify Plus build work for an ecommerce agency that is hiring outside the US on US hours.",
+  "tags": [
+   "Ecommerce",
+   "Shopify"
+  ]
+ },
+ {
+  "title": "Front-end Developer (Latam) - Fitness Tech",
+  "company": "Traineeks",
+  "url": "https://www.getonbrd.com/jobs/programming/frontend-developer-remoto-latam-fitness-tech-traineeks-remote",
+  "remote": "Remote - LATAM / anywhere",
+  "pay": "not listed",
+  "posted": "date not shown",
+  "added": "2026-12-03",
+  "fit": "JavaScript, jQuery, HTML5 and CSS/SCSS with 2 to 3 years asked; posting is in Spanish.",
   "tags": [
    "Front end",
    "Full-time"
@@ -110,6 +196,20 @@
   "tags": [
    "Front end",
    "Full-time"
+  ]
+ },
+ {
+  "title": "SEO Specialist and WordPress Developer",
+  "company": "Parking Management Company",
+  "url": "https://www.remoterocketship.com/publicjobs/company/parking-management-company/jobs/seo-specialist-and-wordpress-developer-united-states-remote/",
+  "remote": "Remote - United States, check region",
+  "pay": "estimated $78k - $99k / year",
+  "posted": "2026-11-23",
+  "added": "2026-12-03",
+  "fit": "Combines on-page SEO with WordPress development; listed as United States remote.",
+  "tags": [
+   "WordPress",
+   "SEO"
   ]
  }
 ]
