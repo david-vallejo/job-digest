@@ -165,7 +165,7 @@ def item(source, title, company, url, location, posted, pay, text):
 def src_remotive():
     # One request per run: Remotive asks API users to keep requests few.
     out = []
-    data = get_json("https://remotive.com/api/remote-jobs")
+    data = get_json("https://remotive.com/api/remote-jobs?category=software-dev&limit=300")
     if True:
         for j in data.get("jobs", []):
             out.append(item("Remotive", j.get("title"), j.get("company_name"), j.get("url"),
