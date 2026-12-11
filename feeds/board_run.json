@@ -1,0 +1,34 @@
+{
+ "ran_at": "2026-12-11T11:00:50Z",
+ "sources": {
+  "Google Jobs": {
+   "fetched": 0,
+   "matched": 0
+  },
+  "Indeed": {
+   "fetched": 0,
+   "matched": 0
+  },
+  "Remotive": {
+   "fetched": 78,
+   "matched": 0
+  },
+  "Remote OK": {
+   "fetched": 100,
+   "matched": 0
+  },
+  "Himalayas": {
+   "fetched": 200,
+   "matched": 1
+  },
+  "We Work Remotely": {
+   "fetched": 515,
+   "matched": 3
+  },
+  "Jobicy": {
+   "fetched": 112,
+   "matched": 5
+  }
+ },
+ "added": 8
+}
