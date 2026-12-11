@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-11T11:00:50Z",
+ "ran_at": "2026-12-11T11:02:57Z",
  "sources": {
   "Google Jobs": {
    "fetched": 0,
@@ -18,8 +18,8 @@
    "matched": 0
   },
   "Himalayas": {
-   "fetched": 200,
-   "matched": 1
+   "fetched": 100,
+   "matched": 8
   },
   "We Work Remotely": {
    "fetched": 515,
@@ -27,7 +27,7 @@
   },
   "Jobicy": {
    "fetched": 112,
-   "matched": 5
+   "matched": 2
   }
  },
  "added": 8
