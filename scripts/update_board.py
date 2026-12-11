@@ -51,7 +51,7 @@ SKILL = re.compile(r"wordpress|woocommerce|shopify|hubspot|html|css|javascript|"
 OK_REGION = re.compile(
     r"worldwide|anywhere|global|remote$|^remote\b(?!.*(only|based))|americas|"
     r"latam|latin america|south america|north america|colombia|\bus\b|u\.s\.|usa|"
-    r"united states|utc-?5|est\b|eastern time|cst|pst|mexico|brazil|argentina",
+    r"united states|utc-?5|est\b|eastern time|cst|pst",
     re.I)
 BAD_REGION = re.compile(
     r"europe|emea|\beu\b|uk\b|united kingdom|germany|france|spain|portugal|"
@@ -72,9 +72,10 @@ def region_label(loc):
         if re.search(r"\bus\b|u\.s\.|usa|united states", loc, re.I):
             return "Remote - US (" + loc[:60] + ")", 2
         return "Remote - " + loc[:70], 2
-    if BAD_REGION.search(loc):
+    if BAD_REGION.search(loc) or re.search(r"[a-z]", loc, re.I):
+        # a named place that isn't the US, LATAM or worldwide
         return None, 0
-    return "Remote - check region (" + loc[:60] + ")", 0
+    return "Remote - check region", 0
 
 
 def matches(title):
@@ -140,9 +141,20 @@ def parse_date(v):
         return None
 
 
+def strip_tracking(url):
+    url = str(url or "").strip()
+    try:
+        parts = urllib.parse.urlsplit(url)
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+             if not k.lower().startswith("utm_")]
+        return urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(q)))
+    except ValueError:
+        return url
+
+
 def item(source, title, company, url, location, posted, pay, text):
     return {"source": source, "title": clean(title, 140), "company": clean(company, 80),
-            "url": str(url or "").strip(), "location": clean(location, 120),
+            "url": strip_tracking(url), "location": clean(location, 120),
             "posted_dt": parse_date(posted), "pay": pay or "not listed",
             "text": clean(title, 140) + " " + clean(text, 1500)}
 
@@ -175,19 +187,32 @@ def src_remoteok():
 
 def src_himalayas():
     out = []
+    try:
+        for q in ["wordpress", "web developer", "front end", "shopify", "web designer"]:
+            data = get_json("https://himalayas.app/jobs/api/search?q=" + urllib.parse.quote(q))
+            for j in data.get("jobs", []):
+                out.append(himalayas_item(j))
+        if out:
+            return out
+    except Exception:  # noqa: BLE001
+        out = []
     for offset in range(0, 200, 20):
         data = get_json(f"https://himalayas.app/jobs/api?limit=20&offset={offset}")
         jobs = data.get("jobs", [])
         for j in jobs:
-            locs = j.get("locationRestrictions") or []
-            loc = ", ".join(l if isinstance(l, str) else str(l.get("name", "")) for l in locs) or "Worldwide"
-            out.append(item("Himalayas", j.get("title"), j.get("companyName"),
-                            j.get("applicationLink") or j.get("guid"), loc, j.get("pubDate"),
-                            pay_text(j.get("minSalary"), j.get("maxSalary"), j.get("currency") or "USD"),
-                            " ".join(map(str, j.get("categories") or [])) + " " + str(j.get("excerpt", ""))))
+            out.append(himalayas_item(j))
         if len(jobs) < 20:
             break
     return out
+
+
+def himalayas_item(j):
+    locs = j.get("locationRestrictions") or []
+    loc = ", ".join(l if isinstance(l, str) else str(l.get("name", "")) for l in locs) or "Worldwide"
+    return item("Himalayas", j.get("title"), j.get("companyName"),
+                j.get("applicationLink") or j.get("guid"), loc, j.get("pubDate"),
+                pay_text(j.get("minSalary"), j.get("maxSalary"), j.get("currency") or "USD"),
+                " ".join(map(str, j.get("categories") or [])) + " " + str(j.get("excerpt", "")))
 
 
 def src_wwr():
