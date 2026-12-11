@@ -26,7 +26,10 @@ UA = "job-digest-board/1.0 (personal job board; github.com/david-vallejo/job-dig
 
 NOW = datetime.datetime.now(datetime.timezone.utc)
 BOGOTA = datetime.timezone(datetime.timedelta(hours=-5))
-TODAY = NOW.astimezone(BOGOTA).strftime("%Y-%m-%d")
+# "added" is the date of the 6am Bogota digest email that will list the job:
+# runs before 6am count for today's email, later runs for tomorrow's.
+_local = NOW.astimezone(BOGOTA)
+TODAY = (_local if _local.hour < 6 else _local + datetime.timedelta(days=1)).strftime("%Y-%m-%d")
 MAX_AGE_DAYS = 14
 MAX_NEW_PER_RUN = 25
 
@@ -160,9 +163,10 @@ def item(source, title, company, url, location, posted, pay, text):
 
 
 def src_remotive():
+    # One request per run: Remotive asks API users to keep requests few.
     out = []
-    for q in ["wordpress", "front end", "web developer", "shopify", "web designer", "html"]:
-        data = get_json("https://remotive.com/api/remote-jobs?search=" + urllib.parse.quote(q))
+    data = get_json("https://remotive.com/api/remote-jobs")
+    if True:
         for j in data.get("jobs", []):
             out.append(item("Remotive", j.get("title"), j.get("company_name"), j.get("url"),
                             j.get("candidate_required_location"), j.get("publication_date"),
