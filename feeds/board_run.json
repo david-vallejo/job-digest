@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-11T11:02:57Z",
+ "ran_at": "2026-12-11T11:05:25Z",
  "sources": {
   "Google Jobs": {
    "fetched": 0,
@@ -10,7 +10,7 @@
    "matched": 0
   },
   "Remotive": {
-   "fetched": 78,
+   "fetched": 13,
    "matched": 0
   },
   "Remote OK": {
@@ -30,5 +30,5 @@
    "matched": 2
   }
  },
- "added": 8
+ "added": 0
 }
