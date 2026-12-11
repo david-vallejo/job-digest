@@ -85,8 +85,14 @@ def matches(title):
     return bool(ROLE.search(title or "")) and not EXCLUDE_TITLE.search(title or "")
 
 
-def score(job_text, region_pts):
+CORE_TITLE = re.compile(r"wordpress|woocommerce|shopify|web\s*(developer|designer|manager|master)|"
+                        r"website|html|email|e-?commerce|squarespace|webflow|hubspot", re.I)
+
+
+def score(job_text, region_pts, title=""):
     s = region_pts
+    if CORE_TITLE.search(title):
+        s += 5
     s += 2 * len(set(m.lower() for m in SKILL.findall(job_text)))
     if re.search(r"junior|jr\.?|entry|mid", job_text, re.I):
         s += 1
@@ -312,7 +318,7 @@ def main():
                 label, pts = region_label(it["location"])
                 if label is None:
                     continue
-                it["remote"], it["score"] = label, score(it["text"], pts)
+                it["remote"], it["score"] = label, score(it["text"], pts, it["title"])
                 candidates.append(it)
                 kept += 1
             log["sources"][name] = {"fetched": len(got), "matched": kept}
