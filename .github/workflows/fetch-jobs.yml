@@ -2,9 +2,10 @@ name: Fetch job feeds
 
 on:
   schedule:
-    # 1:23, 3:23 and 5:23am Bogota (UTC-5). GitHub often starts scheduled
-    # runs late, so three tries keep the board fresh by the 6am email.
-    - cron: "23 6,8,10 * * *"
+    # Every hour. GitHub starts scheduled runs late or skips them, so the
+    # board refreshes all day; jobs found after 6am Bogota are dated for the
+    # next morning's email, so any run counts toward the next digest.
+    - cron: "41 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

@@ -169,7 +169,11 @@ def item(source, title, company, url, location, posted, pay, text):
 
 
 def src_remotive():
-    # One request per run: Remotive asks API users to keep requests few.
+    # Remotive asks API users to keep requests few: at most once every 6 hours.
+    last = PREV.get("remotive_at")
+    if last and NOW - (parse_date(last) or NOW) < datetime.timedelta(hours=6):
+        raise RuntimeError("skipped: fetched within the last 6 hours")
+    PREV["remotive_at"] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
     out = []
     data = get_json("https://remotive.com/api/remote-jobs?category=software-dev&limit=300")
     if True:
@@ -296,6 +300,14 @@ def key(title, company):
             re.sub(r"\W+", " ", (company or "").lower()).strip())
 
 
+RUN_LOG = os.path.join(FEEDS, "board_run.json")
+try:
+    with open(RUN_LOG, encoding="utf-8") as _f:
+        PREV = json.load(_f)
+except Exception:  # noqa: BLE001
+    PREV = {}
+
+
 def main():
     with open(JOBS, encoding="utf-8") as f:
         board = json.load(f)
@@ -356,7 +368,13 @@ def main():
         })
 
     log["added"] = len(new)
-    with open(os.path.join(FEEDS, "board_run.json"), "w", encoding="utf-8") as f:
+    log["remotive_at"] = PREV.get("remotive_at")
+    # keep a short history so it is easy to see when the scheduled runs happen
+    history = (PREV.get("history") or [])[-47:]
+    history.append({"ran_at": log["ran_at"], "event": os.environ.get("GITHUB_EVENT_NAME", "local"),
+                    "added": len(new), "digest_date": TODAY})
+    log["history"] = history
+    with open(RUN_LOG, "w", encoding="utf-8") as f:
         json.dump(log, f, indent=1)
         f.write("\n")
     if new:
