@@ -500,5 +500,36 @@
    "Ecommerce",
    "Design"
   ]
+ },
+ {
+  "title": "Shopify - Senior Developer",
+  "company": "DemandPDX",
+  "url": "https://himalayas.app/companies/demandpdx/jobs/shopify-senior-developer",
+  "remote": "Remote - US (United States)",
+  "pay": "not listed",
+  "posted": "2026-12-16",
+  "added": "2026-12-17",
+  "added_at": "2026-12-17T03:33:13Z",
+  "fit": "Mentions e-commerce, shopify.",
+  "tags": [
+   "Himalayas",
+   "Ecommerce",
+   "Front end"
+  ]
+ },
+ {
+  "title": "Lead Front-End Developer - React.js",
+  "company": "AppMySite",
+  "url": "https://himalayas.app/companies/appmysite/jobs/lead-front-end-developer-react-js",
+  "remote": "Remote - US (United States)",
+  "pay": "not listed",
+  "posted": "2026-12-16",
+  "added": "2026-12-17",
+  "added_at": "2026-12-17T03:33:13Z",
+  "fit": "Title matches your roles.",
+  "tags": [
+   "Himalayas",
+   "Front end"
+  ]
  }
 ]
