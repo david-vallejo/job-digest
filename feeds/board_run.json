@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-23T10:55:19Z",
+ "ran_at": "2026-12-23T18:13:41Z",
  "sources": {
   "Google Jobs": {
    "fetched": 0,
@@ -19,19 +19,19 @@
   },
   "Himalayas": {
    "fetched": 100,
-   "matched": 12
+   "matched": 11
   },
   "We Work Remotely": {
    "fetched": 391,
    "matched": 0
   },
   "Jobicy": {
-   "fetched": 116,
+   "fetched": 120,
    "matched": 1
   }
  },
  "added": 0,
- "remotive_at": "2026-12-23T10:55:19Z",
+ "remotive_at": "2026-12-23T18:13:41Z",
  "history": [
   {
    "ran_at": "2026-12-12T15:48:35Z",
@@ -248,6 +248,12 @@
    "event": "schedule",
    "added": 0,
    "digest_date": "2026-12-23"
+  },
+  {
+   "ran_at": "2026-12-23T18:13:41Z",
+   "event": "schedule",
+   "added": 0,
+   "digest_date": "2026-12-24"
   }
  ]
 }
