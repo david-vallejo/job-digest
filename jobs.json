@@ -1107,5 +1107,36 @@
    "Jobicy",
    "Front end"
   ]
+ },
+ {
+  "title": "Shopify Developer",
+  "company": "Prismfly",
+  "url": "https://himalayas.app/companies/prismfly/jobs/shopify-developer",
+  "remote": "Remote - US (United States)",
+  "pay": "not listed",
+  "posted": "2026-12-24",
+  "added": "2026-12-25",
+  "added_at": "2026-12-24T23:46:53Z",
+  "fit": "Mentions e-commerce, ecommerce, shopify.",
+  "tags": [
+   "Himalayas",
+   "Ecommerce",
+   "Front end"
+  ]
+ },
+ {
+  "title": "Lead Full-Stack Shopify Engineer",
+  "company": "Prismfly",
+  "url": "https://himalayas.app/companies/prismfly/jobs/lead-full-stack-shopify-engineer",
+  "remote": "Remote - US (United States)",
+  "pay": "not listed",
+  "posted": "2026-12-24",
+  "added": "2026-12-25",
+  "added_at": "2026-12-24T23:46:53Z",
+  "fit": "Mentions e-commerce, shopify.",
+  "tags": [
+   "Himalayas",
+   "Ecommerce"
+  ]
  }
 ]
