@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-28T22:59:28Z",
+ "ran_at": "2026-12-29T04:57:53Z",
  "sources": {
   "Google Jobs": {
    "fetched": 0,
@@ -10,8 +10,7 @@
    "matched": 0
   },
   "Remotive": {
-   "fetched": 10,
-   "matched": 0
+   "error": "RuntimeError: skipped: fetched within the last 6 hours"
   },
   "Remote OK": {
    "fetched": 100,
@@ -22,23 +21,17 @@
    "matched": 12
   },
   "We Work Remotely": {
-   "fetched": 317,
+   "fetched": 318,
    "matched": 0
   },
   "Jobicy": {
-   "fetched": 113,
-   "matched": 2
+   "fetched": 106,
+   "matched": 1
   }
  },
- "added": 1,
+ "added": 0,
  "remotive_at": "2026-12-28T22:59:28Z",
  "history": [
-  {
-   "ran_at": "2026-12-17T10:34:26Z",
-   "event": "schedule",
-   "added": 0,
-   "digest_date": "2026-12-17"
-  },
   {
    "ran_at": "2026-12-17T16:56:39Z",
    "event": "schedule",
@@ -319,6 +312,12 @@
    "ran_at": "2026-12-28T22:59:28Z",
    "event": "schedule",
    "added": 1,
+   "digest_date": "2026-12-29"
+  },
+  {
+   "ran_at": "2026-12-29T04:57:53Z",
+   "event": "schedule",
+   "added": 0,
    "digest_date": "2026-12-29"
   }
  ]
